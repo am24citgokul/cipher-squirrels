@@ -1,0 +1,67 @@
+{% extends "base.html" %} {% block title %}Doctor Login{% endblock %} {% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h2 style="text-align: center; color: #00b4ff; margin-bottom: 30px;">👨‍⚕️ Doctor Login</h2>
+
+    {% with messages = get_flashed_messages() %} {% if messages %}
+    <div style="background: rgba(255,68,68,0.2); color: #ff4444; padding: 12px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ff4444;">
+        {{ messages[0] }}
+    </div>
+    {% endif %} {% endwith %}
+
+    <form method="POST">
+        <div class="form-group">
+            <label>📧 Email <span style="color: #ff4444;">*</span></label>
+            <input type="email" name="email" required value="{{ request.form.get('email', '') }}" placeholder="doctor@example.com">
+        </div>
+
+        <div class="form-group">
+            <label><strong>🏥 Hospital Code <span style="color:#00b4ff;">(Required)</span></strong></label>
+            <input type="text" name="hospital_code" required value="{{ request.form.get('hospital_code', '') }}" placeholder="e.g., HOSABC123" style="text-transform: uppercase;">
+            <small style="color:#888;">Ask hospital admin for your hospital code</small>
+        </div>
+
+        <!-- 🆕 REMEMBER ME + FORGOT PASSWORD -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+            <label style="display: flex; align-items: center; color: #fff; cursor: pointer; font-size: 14px;">
+                <input type="checkbox" name="remember_me" style="margin-right: 8px; transform: scale(1.3);">
+                Remember Me
+            </label>
+            <a href="#forgot-password" onclick="showForgotPassword()" style="color: #ffd44d; text-decoration: none; font-size: 14px;">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 20px; background: #00b4ff; border: none;">🚀 Login</button>
+    </form>
+
+    <!-- 🆕 FORGOT PASSWORD MODAL -->
+    <div id="forgotPasswordModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000;">
+        <div style="max-width: 400px; margin: 150px auto; background: rgba(255,255,255,0.1); padding: 30px; border-radius: 12px; backdrop-filter: blur(10px);">
+            <h3 style="color: #00b4ff; text-align: center; margin-bottom: 20px;">🔒 Forgot Password</h3>
+            <p style="color: #888; text-align: center; margin-bottom: 20px;">Contact your hospital admin to reset access</p>
+            <div style="text-align: center;">
+                <button onclick="closeForgotPassword()" class="btn btn-secondary" style="padding: 12px 24px;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <p style="color: #888;">Not added by hospital admin? Ask them to add you first!</p>
+        <a href="{{ url_for('doctor_signup') }}" class="btn btn-secondary" style="margin-right: 10px;">New Doctor? Sign Up</a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+
+<script>
+    function showForgotPassword() {
+        document.getElementById('forgotPasswordModal').style.display = 'block';
+    }
+
+    function closeForgotPassword() {
+        document.getElementById('forgotPasswordModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('forgotPasswordModal').addEventListener('click', function(e) {
+        if (e.target === this) closeForgotPassword();
+    });
+</script>
+{% endblock %}

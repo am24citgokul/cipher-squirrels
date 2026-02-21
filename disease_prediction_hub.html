@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Prediction Hub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .hub-container {
+            text-align: center;
+        }
+        .hub-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        .hub-cards {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .hub-card {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            width: 150px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .hub-card:hover {
+            transform: scale(1.1);
+        }
+        .hub-card a {
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="hub-container">
+        <div class="hub-title">Disease Prediction Hub</div>
+        <div class="hub-cards">
+            <div class="hub-card"><a href="/diabetes">Diabetes</a></div>
+            <div class="hub-card"><a href="/heart">Heart</a></div>
+            <div class="hub-card"><a href="/kidney">Kidney</a></div>
+            <div class="hub-card"><a href="/liver">Liver</a></div>
+        </div>
+    </div>
+</body>
+</html>

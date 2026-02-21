@@ -1,0 +1,73 @@
+from flask import Flask, render_template, request, jsonify
+
+app = Flask(__name__)
+
+# Medical Reference Data
+DISEASE_INFO = {
+    'Heart': 'Heart-related condition. Monitor BP and heart rate.',
+    'Liver': 'Liver function needs monitoring.',
+    'Kidney': 'Kidney function needs monitoring.',
+    'Diabetes': 'Blood sugar levels should be controlled.',
+    'Major Surgery': 'Monitor recovery and complications.',
+    'Brain': 'Neurological check recommended.',
+    'Bone': 'Orthopedic condition.',
+    'IVF': 'Treatment follow-up required.'
+}
+
+TEST_ADVICE = {
+    'blood_pressure': lambda x: "Hypertension risk." if x > 140 else "Normal.",
+    'heart_rate': lambda x: "Tachycardia risk." if x > 100 else "Normal.",
+    'pulse_rate': lambda x: "Pulse irregularity." if x > 100 else "Normal.",
+    'sugar_level': lambda x: "High sugar level." if x > 140 else "Normal."
+}
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/generate_report', methods=['POST'])
+def generate_report():
+    data = request.json
+    
+    # Extracting core details
+    name = data.get('name', 'Unknown')
+    surgeon = data.get('surgeon', 'Not Assigned')
+    priority = data.get('priority', 'Routine')
+    procedure_notes = data.get('procedure_notes', 'No notes provided.')
+    surgery_date = data.get('surgery_date', 'TBD')
+    followup_date = data.get('followup_date', 'TBD')
+    
+    # Extracting Vitals
+    bp = int(data.get('blood_pressure') or 0)
+    hr = int(data.get('heart_rate') or 0)
+    
+    # Building the Report
+    report = f"--- OFFICIAL CLINICAL REPORT ---\n\n"
+    report += f"PATIENT NAME: {name}\n"
+    report += f"ATTENDING SURGEON: {surgeon}\n"
+    report += f"PRIORITY LEVEL: {priority}\n"
+    report += f"SURGERY DATE: {surgery_date}\n"
+    report += f"FOLLOW-UP DATE: {followup_date}\n\n"
+    
+    report += "DISEASES / CONDITIONS:\n"
+    diseases = data.get('diseases', [])
+    if diseases:
+        for d in diseases:
+            report += f"- {d}: {DISEASE_INFO.get(d, 'Condition noted.')}\n"
+    else:
+        report += "- No chronic conditions reported.\n"
+    
+    report += f"\nVITALS ANALYSIS:\n"
+    report += f"- Blood Pressure: {bp} mmHg ({TEST_ADVICE['blood_pressure'](bp)})\n"
+    report += f"- Heart Rate: {hr} bpm ({TEST_ADVICE['heart_rate'](hr)})\n"
+    
+    report += f"\nPROCEDURE & DOCTOR NOTES:\n"
+    report += f"{procedure_notes}\n"
+    
+    report += "\n--------------------------------\n"
+    report += "END OF REPORT"
+    
+    return jsonify({'report': report})
+
+if __name__ == '__main__':
+    app.run(debug=True)

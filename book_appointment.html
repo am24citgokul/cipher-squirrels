@@ -1,0 +1,160 @@
+{% extends "base.html" %} {% block title %}Book Appointment - {{ doctor.name }}{% endblock %} {% block content %}
+<div style="max-width: 600px; margin: auto; padding: 20px;">
+    <!-- Doctor & Hospital Info -->
+    <div class="card" style="text-align: center; margin-bottom: 30px; background: linear-gradient(135deg, rgba(0,180,255,0.1), rgba(0,255,127,0.1)); border: 1px solid rgba(0,180,255,0.3);">
+        <h1 style="color: #00b4ff; margin-bottom: 15px;">📅 Book Appointment</h1>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+            <div>
+                <p style="color: #fff; font-size: 18px;"><strong>👨‍⚕️ {{ doctor.name }}</strong></p>
+                <p style="color: #ffd44d; font-size: 16px;">🆔 {{ doctor.doctor_id }}</p>
+            </div>
+            <div>
+                <p style="color: #fff; font-size: 18px;"><strong>🏥 {{ hospital.name }}</strong></p>
+                <p style="color: #00ff7f;">📍 {{ hospital.location }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Form -->
+    <form id="bookingForm" class="card" style="padding: 30px;">
+        <input type="hidden" name="hospital_id" value="{{ hospital_id }}">
+        <input type="hidden" name="doctor_id" value="{{ doctor.doctor_id }}">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+            <div>
+                <label style="display: block; color: #00ff7f; font-weight: bold; margin-bottom: 8px;">📅 Date *</label>
+                <input type="date" name="date" id="appointmentDate" required style="width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 2px solid rgba(0,180,255,0.3); border-radius: 12px; color: white; font-size: 16px;">
+            </div>
+            <div>
+                <label style="display: block; color: #00ff7f; font-weight: bold; margin-bottom: 8px;">🕒 Time Slot *</label>
+                <select name="time_slot" id="timeSlot" required style="width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 2px solid rgba(0,180,255,0.3); border-radius: 12px; color: white; font-size: 16px;">
+                    <option value="">Select time</option>
+                    <option value="09:00-10:00">09:00 - 10:00 AM</option>
+                    <option value="10:00-11:00">10:00 - 11:00 AM</option>
+                    <option value="11:00-12:00">11:00 - 12:00 PM</option>
+                    <option value="12:00-13:00">12:00 - 01:00 PM</option>
+                    <option value="15:00-16:00">03:00 - 04:00 PM</option>
+                    <option value="16:00-17:00">04:00 - 05:00 PM</option>
+                    <option value="17:00-18:00">05:00 - 06:00 PM</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; color: #00ff7f; font-weight: bold; margin-bottom: 8px;">👤 Patient Name *</label>
+            <input type="text" name="patient_name" id="patientName" required style="width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 2px solid rgba(0,180,255,0.3); border-radius: 12px; color: white; font-size: 16px;">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+            <div>
+                <label style="display: block; color: #00ff7f; font-weight: bold; margin-bottom: 8px;">📱 Phone *</label>
+                <input type="tel" name="patient_phone" id="patientPhone" required style="width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 2px solid rgba(0,180,255,0.3); border-radius: 12px; color: white; font-size: 16px;">
+            </div>
+            <div>
+                <label style="display: block; color: #00ff7f; font-weight: bold; margin-bottom: 8px;">👶 Age</label>
+                <input type="number" name="patient_age" min="1" max="120" style="width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 2px solid rgba(0,180,255,0.3); border-radius: 12px; color: white; font-size: 16px;">
+            </div>
+        </div>
+
+        <!-- Confirmation -->
+        <div style="text-align: center; margin: 30px 0; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 12px;">
+            <label style="display: block; color: #ffd44d; font-weight: bold; margin-bottom: 15px; font-size: 16px;">
+                ✅ Confirm all details are correct
+                <input type="checkbox" id="confirmCheck" required style="margin-left: 15px; transform: scale(1.5);">
+            </label>
+            <button type="submit" id="submitBtn" disabled style="width: 100%; padding: 18px; background: linear-gradient(135deg, #00b4ff, #00a0e6); color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: not-allowed; opacity: 0.6;">
+                📝 Confirm & Book Appointment
+            </button>
+        </div>
+    </form>
+
+    <div id="statusMessage" style="display: none; padding: 15px; border-radius: 12px; text-align: center; margin-top: 20px;"></div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('bookingForm');
+        const confirmCheck = document.getElementById('confirmCheck');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMessage = document.getElementById('statusMessage');
+
+        // Set today's date
+        document.getElementById('appointmentDate').valueAsDate = new Date();
+
+        // Enable button when checkbox checked
+        confirmCheck.addEventListener('change', function() {
+            submitBtn.disabled = !this.checked;
+            submitBtn.style.opacity = this.checked ? '1' : '0.6';
+            submitBtn.style.cursor = this.checked ? 'pointer' : 'not-allowed';
+        });
+
+        // Form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            submitBtn.innerHTML = '⏳ Booking...';
+            submitBtn.disabled = true;
+
+            const formData = new FormData(form);
+            const body = new URLSearchParams(formData);
+
+            try {
+                const response = await fetch(`/book_appointment/{{ hospital_id }}/{{ doctor.doctor_id }}`, {
+                    method: 'POST',
+                    body: body
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // 🆕 BEAUTIFUL SUCCESS POPUP
+                    showSuccessPopup(data.message || 'Appointment booked successfully!');
+                    setTimeout(() => {
+                        window.location.href = '/patient_dashboard';
+                    }, 2500);
+                } else {
+                    statusMessage.style.display = 'block';
+                    statusMessage.style.background = 'rgba(255,68,68,0.3)';
+                    statusMessage.style.color = '#ff4444';
+                    statusMessage.textContent = data.message || 'Booking failed';
+                }
+            } catch (error) {
+                statusMessage.style.display = 'block';
+                statusMessage.style.background = 'rgba(255,68,68,0.3)';
+                statusMessage.style.color = '#ff4444';
+                statusMessage.textContent = 'Network error. Please try again.';
+            }
+
+            submitBtn.innerHTML = '📝 Confirm & Book Appointment';
+        });
+    });
+
+    // 🆕 SUCCESS POPUP
+    function showSuccessPopup(message) {
+        const popup = document.createElement('div');
+        popup.id = 'successPopup';
+        popup.style.cssText = `
+        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        background: rgba(0,255,127,0.95); color: white; padding: 30px 40px;
+        border-radius: 20px; text-align: center; z-index: 10000;
+        backdrop-filter: blur(15px); box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        max-width: 450px; font-size: 18px; font-weight: bold;
+    `;
+
+        popup.innerHTML = `
+        <div style="font-size: 50px; margin-bottom: 15px;">✅</div>
+        <h3 style="margin: 0 0 10px 0; font-size: 24px;">Appointment Booked!</h3>
+        <p style="margin: 0 0 20px 0; font-size: 16px;">${message}</p>
+        <div style="font-size: 14px; opacity: 0.9;">Redirecting to dashboard...</div>
+    `;
+
+        document.body.appendChild(popup);
+
+        // Fade out animation
+        setTimeout(() => {
+            popup.style.transition = 'all 0.4s ease';
+            popup.style.opacity = '0';
+            popup.style.transform = 'translate(-50%, -60%) scale(0.95)';
+        }, 2000);
+    }
+</script>
+{% endblock %}

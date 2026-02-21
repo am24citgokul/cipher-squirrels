@@ -1,0 +1,31 @@
+<h2>Diabetes Prediction</h2>
+
+<input id="glucose" placeholder="Glucose">
+<input id="bmi" placeholder="BMI">
+<input id="age" placeholder="Age">
+<button onclick="predict()">Check</button>
+
+<p id="result"></p>
+
+<script>
+function predict(){
+fetch('/predict/diabetes',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+pregnancies:1,
+glucose:document.getElementById("glucose").value,
+bloodpressure:70,
+skinthickness:20,
+insulin:80,
+bmi:document.getElementById("bmi").value,
+dpf:0.5,
+age:document.getElementById("age").value
+})
+})
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("result").innerText = data.prediction;
+});
+}
+</script>

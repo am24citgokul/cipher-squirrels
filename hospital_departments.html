@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ hospital.name }} - Departments{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 25px;">
+    <a href="{{ url_for('patient_dashboard') }}" 
+       style="background: #333; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px;">← Back to Hospitals</a>
+</div>
+
+<div style="background: rgba(255,255,255,0.1); padding: 25px; border-radius: 12px; margin-bottom: 25px; text-align: center;">
+    <h1 style="color: #00b4ff; margin: 0 0 10px 0;">🏥 {{ hospital.name }}</h1>
+    <p style="color: #e0e0e0; margin: 5px 0;"><strong>Location:</strong> {{ hospital.location }}</p>
+    <p style="color: #e0e0e0; margin: 5px 0;"><strong>Phone:</strong> {{ hospital.phone }}</p>
+</div>
+
+<div style="background: rgba(255,255,255,0.1); padding: 30px; border-radius: 12px;">
+    <h2 style="color: #00b4ff; margin-bottom: 25px; text-align: center;">📋 Available Departments</h2>
+    {% if departments %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+        {% for dept in departments %}
+        <a href="{{ url_for('hospital_department_doctors', hospital_id=hospital_id, dept_name=dept|urlencode) }}" 
+           style="text-decoration: none;">
+            <div style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; border: 2px solid rgba(0,255,127,0.3); cursor: pointer; transition: all 0.3s;">
+                <h3 style="color: #00ff7f; margin: 0 0 15px 0; font-size: 22px;">{{ dept }}</h3>
+                <p style="color: #ccc; margin: 0; font-size: 16px;">View all doctors</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 50px; color: #888;">
+        <h3>No departments available yet</h3>
+        <p>Contact hospital for more information</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}{{ hospital.name }} Dashboard{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1 style="color: #00b4ff;">🏥 {{ hospital.name }} Dashboard</h1>
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <span style="color: #00ff7f; font-size: 18px; font-weight: bold;">🏥 Code: {{ hospital.hospital_code }}</span>
+        <span style="color: #00ff7f; font-size: 18px; font-weight: bold;">👨‍⚕️ {{ total_doctors }} Doctors</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+    </div>
+</div>
+
+{% if doctors_by_dept %}
+<div class="card" style="margin-bottom: 30px;">
+    <h3 style="color: #00b4ff; margin-bottom: 20px;">📊 Doctors by Department</h3>
+    <div class="grid">
+        {% for dept, dept_doctors in doctors_by_dept.items() %}
+        <div class="hospital-card">
+            <h4 style="color: #00ff7f;">{{ dept }}</h4>
+            <p style="font-size: 22px; color: #00b4ff; font-weight: bold;">{{ dept_doctors|length }} Doctors</p>
+            <div style="margin-top: 10px;">
+                {% for doctor in dept_doctors %}
+                <div style="display: flex; align-items: center; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 8px; margin-bottom: 6px;">
+                    <span style="font-size: 1.3em; margin-right: 10px;">👨‍⚕️</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;">Dr {{ doctor.name }} 
+                            {% if doctor.status == 'Absent' %}
+                                <span style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #ef4444; color: white; margin-left: 5px;">Absent</span>
+                            {% else %}
+                                <span style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #22c55e; color: white; margin-left: 5px;">Present</span>
+                            {% endif %}
+                        </div>
+                        <div style="font-size: 12px; color: #ffd44d;">🆔 {{ doctor.doctor_id }}</div>
+                        <div style="font-size: 12px; color: #888;">{{ doctor.phone }} • {{ doctor.email }}</div>
+                        <div style="font-size: 12px; color: #00ff7f;">⏰ {{ doctor.timing_slots }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 40px; margin-bottom: 30px;">
+    <h3 style="color: #888;">No doctors added yet</h3>
+    <p>Add your first department and doctor using the section below.</p>
+</div>
+{% endif %}
+
+<div style="margin-bottom: 40px;">
+    <h3 style="color: #00b4ff; margin-bottom: 15px; font-size: 1.2em;">Additional Features</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+        
+        <div class="info-card" onclick="openSurgeryVerification()" style="background: rgba(0, 180, 255, 0.05); border: 2px dashed #00b4ff; cursor: pointer; transition: all 0.3s ease; box-sizing: border-box; text-align: center; padding: 25px 20px; border-radius: 16px;">
+            <div class="icon" style="font-size: 2.5em; margin-bottom: 10px;">🩻</div>
+            <h3 style="color: #ffffff; margin: 0 0 5px 0; font-size: 1.3em;">Surgery Module</h3>
+            <p style="color: #a0a0a0; margin: 0; font-size: 0.9em;">Requires Hospital Code Verification</p>
+        </div>
+
+    </div>
+</div>
+
+<div id="verifySurgeryModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:1100; backdrop-filter:blur(10px);">
+    <div class="card" style="max-width:400px; margin:150px auto; text-align: center; border: 1px solid rgba(0, 180, 255, 0.3);">
+        <div style="font-size: 3rem; margin-bottom: 10px;">🔐</div>
+        <h3 style="color:#00b4ff; margin-bottom:10px;">Security Verification</h3>
+        <p style="color: #a0a0a0; margin-bottom: 25px; font-size: 0.9em;">Please enter your Hospital Code to access the Surgery Management system.</p>
+        
+        <input id="verifyHospitalCodeInput" type="text" placeholder="Enter Code (e.g. {{ hospital.hospital_code }})" 
+               style="width:100%; padding:15px; background:rgba(255,255,255,0.05); border:2px solid rgba(255,255,255,0.2); border-radius:12px; color:white; margin-bottom:20px; text-align: center; font-size: 1.2em; text-transform: uppercase; letter-spacing: 2px;">
+        
+        <div style="text-align:center; display: flex; gap: 10px; justify-content: center;">
+            <button onclick="checkSurgeryCode()" class="btn" style="background: #10b981; border: none; padding: 12px 25px; font-weight: bold;">Unlock</button>
+            <button onclick="closeSurgeryVerification()" class="btn btn-secondary" style="padding: 12px 25px;">Cancel</button>
+        </div>
+        <p id="verifyErrorMsg" style="color: #ef4444; margin-top: 15px; display: none; font-weight: bold; font-size: 0.9em;">❌ Incorrect Hospital Code!</p>
+    </div>
+</div>
+
+<div id="addDeptModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; backdrop-filter:blur(10px);">
+    <div class="card" style="max-width:500px; margin:150px auto;">
+        <h3 style="color:#00b4ff; text-align:center; margin-bottom:20px;">➕ Add New Department</h3>
+        <input id="newDeptName" type="text" placeholder="e.g. Psychiatry, Dentistry" style="width:100%; padding:15px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:12px; color:white; margin-bottom:20px;">
+        <div style="text-align:center;">
+            <button onclick="saveNewDepartment()" class="btn" style="margin-right:10px;">Add Department</button>
+            <button onclick="closeAddDeptModal()" class="btn btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="departmentSelection">
+    <div class="card" style="max-width:900px; margin:0 auto 30px auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+            <h2 style="color:#00b4ff;">➕ Add Doctors to Departments</h2>
+            <button onclick="showAddDeptModal()" class="btn">➕ New Department</button>
+        </div>
+
+        <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:15px;">
+            {% set fixed_depts = ['General Medicine','General Surgery','Pediatrics','Gynecology & Obstetrics','Orthopedics','Cardiology','Neurology','Dermatology','ENT','Ophthalmology','Radiology','Emergency Medicine'] %}
+            {% for fdept in fixed_depts %}
+            <div class="hospital-card" onclick="selectDepartment('{{ fdept }}')">
+                <h4 style="color:#00ff7f;">{{ fdept }}</h4>
+                <p>Doctors: {{ doctors_by_dept[fdept]|length if fdept in doctors_by_dept else 0 }}</p>
+            </div>
+            {% endfor %}
+
+            {% for dept in hospital.departments %}
+            {% if dept not in fixed_depts %}
+            <div class="hospital-card" onclick="selectDepartment('{{ dept }}')" style="border-color:#00ff7f;">
+                <h4 style="color:#00ff7f;">⭐ {{ dept }}</h4>
+                <p>Doctors: {{ doctors_by_dept[dept]|length if dept in doctors_by_dept else 0 }}</p>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div id="doctorFormSection" style="display:none;">
+    <div class="card" style="max-width:500px; margin:0 auto 30px auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 id="selectedDeptTitle" style="color:#00b4ff;">➕ Add Doctor</h3>
+            <button onclick="backToDepartments()" class="btn btn-secondary">← Back</button>
+        </div>
+        <form id="addDoctorForm">
+            <div class="form-group" style="background:rgba(0,180,255,0.1); padding:12px; border-radius:8px; margin-bottom:20px; border-left:4px solid #00b4ff;">
+                <label style="color:#00b4ff; font-weight:bold; font-size:14px;">🆔 Auto-Generated Doctor ID</label>
+                <input type="text" id="doctorIdDisplay" value="DOC001" readonly 
+                       style="width:100%; padding:12px; background:rgba(0,255,127,0.2); color:#00ff7f; font-weight:bold; font-size:18px; border:2px solid #00ff7f; border-radius:6px;">
+                <small style="color:#888; display:block; margin-top:5px;">This ID will be used for patient bookings</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Doctor Name *</label>
+                <input type="text" name="name" required style="width:100%; padding:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white;">
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" name="email" required style="width:100%; padding:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white;">
+            </div>
+            <div class="form-group">
+                <label>Phone *</label>
+                <input type="tel" name="phone" required style="width:100%; padding:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white;">
+            </div>
+            <div class="form-group">
+                <label>Age *</label>
+                <input type="number" name="age" min="25" max="70" required style="width:100%; padding:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white;">
+            </div>
+            <div class="form-group">
+                <label>Timing Slots</label>
+                <input type="text" name="timing_slots" value="9AM-5PM" style="width:100%; padding:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white;">
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" value="{{ hospital.location }}" style="width:100%; padding:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white;">
+            </div>
+            <input type="hidden" name="department" id="selectedDepartment">
+            <input type="hidden" name="doctor_id" id="doctorIdHidden">
+            <button type="submit" class="btn" style="width:100%; padding:14px; background:#00b4ff; color:white; border:none; border-radius:8px; font-size:16px;">✅ Add Doctor</button>
+        </form>
+    </div>
+</div>
+
+{% if notifications %}
+<div class="card">
+    <h2 style="color:#00b4ff; margin-bottom:15px;">🔔 My Appointments ({{ notifications|length }})</h2>
+    <div style="margin-bottom: 20px;">
+        <label for="status-filter" style="color: #00b4ff; font-weight: bold;">Filter by Status:</label>
+        <select id="status-filter" style="padding: 8px; border-radius: 4px;" onchange="filterAppointments()">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="attended" {% if status_filter == 'attended' %}selected{% endif %}>Attended</option>
+            <option value="canceled" {% if status_filter == 'canceled' %}selected{% endif %}>Canceled</option>
+        </select>
+    </div>
+
+    {% for n in notifications %}
+    <div class="notification" style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 16px; margin-bottom: 10px; border-left: 4px solid #00ff7f;">
+        <h4 style="color:#00ff7f; margin: 0 0 8px 0;">{{ n.patient_name }} booked {{ n.doctor_name }}</h4>
+        <p style="margin: 5px 0;"><strong>Doctor:</strong> {{ n.doctor_name }} ({{ n.department }})</p>
+        <p style="margin: 5px 0;"><strong>Patient:</strong> {{ n.patient_name }} ({{ n.patient_phone }})</p>
+        <p style="font-size:12px; color: #ffd44d; margin-top: 10px;">{{ n.timestamp }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<style>
+    .info-card:hover {
+        background: rgba(0, 180, 255, 0.15) !important;
+        border-color: #00ff7f !important;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 180, 255, 0.2);
+    }
+</style>
+
+<script>
+    // --- 🆕 SURGERY VERIFICATION LOGIC ---
+    function openSurgeryVerification() {
+        document.getElementById('verifySurgeryModal').style.display = 'block';
+        document.getElementById('verifyHospitalCodeInput').value = '';
+        document.getElementById('verifyHospitalCodeInput').style.borderColor = 'rgba(255,255,255,0.2)';
+        document.getElementById('verifyErrorMsg').style.display = 'none';
+        document.getElementById('verifyHospitalCodeInput').focus();
+    }
+
+    function closeSurgeryVerification() {
+        document.getElementById('verifySurgeryModal').style.display = 'none';
+    }
+
+    function checkSurgeryCode() {
+        const enteredCode = document.getElementById('verifyHospitalCodeInput').value.trim().toUpperCase();
+        const actualCode = "{{ hospital.hospital_code }}".toUpperCase();
+        
+        if (enteredCode === actualCode) {
+            // Success: Close modal and open surgery project
+            closeSurgeryVerification();
+            // ⬇️ HERE IS THE UPDATED LINE WITH HOSPITAL ID ⬇️
+            window.open('http://127.0.0.1:5000/?hospital_id={{ hospital.id }}', '_blank');
+        } else {
+            // Failure: Show error
+            document.getElementById('verifyErrorMsg').style.display = 'block';
+            document.getElementById('verifyHospitalCodeInput').style.borderColor = '#ef4444';
+        }
+    }
+
+    // Allow pressing "Enter" to submit the verification code
+    document.getElementById('verifyHospitalCodeInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            checkSurgeryCode();
+        }
+    });
+    
+    // Close modal if clicked outside
+    document.getElementById('verifySurgeryModal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeSurgeryVerification();
+    });
+
+    // --- EXISTING DOCTOR & DEPT LOGIC ---
+    let selectedDepartment = '';
+
+    function showAddDeptModal() {
+        document.getElementById('addDeptModal').style.display = 'block';
+        document.getElementById('newDeptName').focus();
+    }
+
+    function closeAddDeptModal() {
+        document.getElementById('addDeptModal').style.display = 'none';
+        document.getElementById('newDeptName').value = '';
+    }
+    
+    async function saveNewDepartment() {
+        const deptName = document.getElementById('newDeptName').value.trim();
+        if (!deptName) {
+            alert('Enter department name');
+            return;
+        }
+        try {
+            const res = await fetch('/add_doctor', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=add_dept_only&department=${encodeURIComponent(deptName)}`
+            });
+            const data = await res.json();
+            alert(data.message || 'Updated');
+            if (data.success) {
+                closeAddDeptModal();
+                location.reload();
+            }
+        } catch (e) {
+            alert('Network error');
+        }
+    }
+
+    function selectDepartment(deptName) {
+        selectedDepartment = deptName;
+        document.getElementById('selectedDepartment').value = deptName;
+        document.getElementById('selectedDeptTitle').innerHTML = `➕ Add Doctor to <span style="color:#00ff7f;">${deptName}</span>`;
+        document.getElementById('departmentSelection').style.display = 'none';
+        document.getElementById('doctorFormSection').style.display = 'block';
+    }
+
+    function backToDepartments() {
+        document.getElementById('departmentSelection').style.display = 'block';
+        document.getElementById('doctorFormSection').style.display = 'none';
+    }
+
+    document.getElementById('addDoctorForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        
+        const totalDoctors = {{ total_doctors|default(0) }};
+        const newDoctorId = `DOC${(totalDoctors + 1).toString().padStart(3, '0')}`;
+        document.getElementById('doctorIdDisplay').value = newDoctorId;
+        document.getElementById('doctorIdHidden').value = newDoctorId;
+        
+        const fd = new FormData(e.target);
+        const body = new URLSearchParams();
+        for (const [k, v] of fd.entries()) body.append(k, v);
+        
+        try {
+            const res = await fetch('/add_doctor', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                alert(`✅ Doctor "${data.name || e.target.querySelector('[name="name"]').value}" added successfully!\n🆔 Doctor ID: ${newDoctorId}\n📱 Patients will use this ID to book appointments`);
+                e.target.reset();
+                e.target.querySelector('input[name="location"]').value = '{{ hospital.location }}';
+                document.getElementById('doctorIdDisplay').value = 'DOC001';
+                backToDepartments();
+                location.reload();
+            } else {
+                alert('Error: ' + (data.message || 'Failed to add doctor'));
+            }
+        } catch (err) {
+            alert('Network error. Please try again.');
+        }
+    });
+
+    document.getElementById('addDeptModal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeAddDeptModal();
+    });
+
+    function filterAppointments() {
+        const status = document.getElementById('status-filter').value;
+        window.location.href = `{{ url_for('hospital_appointments', hospital_id=hospital.hospital_id) }}?status=${status}`;
+    }
+</script>
+{% endblock %}

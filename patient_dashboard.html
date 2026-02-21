@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1 style="color: #00b4ff;">🏥 Nearby Hospitals ({{ user.location }})</h1>
+    <a href="{{ url_for('logout') }}" style="background:#333; color:white; padding:12px 24px; text-decoration:none; border-radius:8px;">Logout</a>
+</div>
+
+{% if hospitals %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    {% for hospital in hospitals %}
+    <a href="{{ url_for('hospital_departments', hospital_id=hospital.id) }}" 
+       style="text-decoration:none;">
+        <div style="background: rgba(255,255,255,0.1); padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; transition: all 0.3s;">
+            <h3 style="color: #00b4ff; margin: 0 0 15px 0;">🏥 {{ hospital.name }}</h3>
+            <p style="color: #e0e0e0; margin: 8px 0;"><strong>Location:</strong> {{ hospital.location }}</p>
+            <p style="color: #00ff7f; font-size: 20px; font-weight: bold; margin: 10px 0;">👨‍⚕️ {{ hospital.doctors_count }} Doctors</p>
+            <p style="color: #ccc; margin: 8px 0;"><strong>Phone:</strong> {{ hospital.phone }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div style="background: rgba(255,255,255,0.1); padding: 60px; text-align: center; border-radius: 12px;">
+    <h3 style="color: #888;">No hospitals found nearby</h3>
+    <p style="color: #666;">Try a different location or check later</p>
+</div>
+{% endif %}
+{% endblock %}

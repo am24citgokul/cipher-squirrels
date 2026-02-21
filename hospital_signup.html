@@ -1,0 +1,33 @@
+{% extends "base.html" %} {% block title %}Hospital Signup{% endblock %} {% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h2 style="text-align: center; color: #00b4ff; margin-bottom: 30px;">Hospital Registration</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label><strong>Hospital Code/ID <span style="color:#00b4ff;">(Custom - e.g., MED001)</span></strong></label>
+            <input type="text" name="hospital_code" required placeholder="MED001, HOS123, etc." style="text-transform: uppercase;">
+            <small style="color:#888;">This code will be used by your doctors to join</small>
+        </div>
+        <div class="form-group">
+            <label>Hospital Name</label>
+            <input type="text" name="name" required>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" name="phone" required>
+        </div>
+        <div class="form-group">
+            <label>Location (Area:Royapuram)</label>
+            <input type="text" name="location" required>
+        </div>
+        <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Create Account</button>
+    </form>
+    <div style="text-align: center; margin-top: 20px;">
+        <p style="color: #00b4ff; font-weight: bold;">✓ Share your Hospital Code with doctors</p>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

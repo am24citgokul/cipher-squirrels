@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedConnect - Surgery Management</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: radial-gradient(circle at top, #1a2a3a 0%, #0f172a 100%);
+            color: white; min-height: 100vh;
+        }
+        header { border-bottom: 1px solid rgba(255,255,255,0.1); padding: 1.5rem 2rem; display: flex; justify-content: space-between; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .med-card { background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1.5rem; padding: 2rem; margin-bottom: 2rem;}
+        .grid { display: grid; gap: 2rem; }
+        .grid-detail { grid-template-columns: 1fr 2fr; }
+        
+        /* Inputs */
+        .input-group { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 12px; padding: 10px; margin-bottom: 1rem; }
+        label { font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 4px; }
+        input, select, textarea { background: transparent; border: none; color: white; width: 100%; outline: none; font-size: 1rem; }
+        textarea { min-height: 120px; resize: vertical; }
+        
+        .btn-primary { background: #0ea5e9; color: white; border: none; padding: 1rem; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; text-transform: uppercase; }
+        .btn-primary:hover { background: #0284c7; }
+        .btn-secondary { background: transparent; border: 1px solid #0ea5e9; color: #0ea5e9; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: bold;}
+        .btn-success { background: #10b981; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: bold;}
+        
+        .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 1rem 0; }
+        .status-badge { background: rgba(14, 165, 233, 0.2); color: #0ea5e9; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; }
+        .status-Verified { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        
+        .report-out { background: rgba(14, 165, 233, 0.05); border-left: 4px solid #0ea5e9; padding: 1.5rem; margin-top: 2rem; white-space: pre-wrap; font-family: monospace; line-height: 1.6; }
+        .hidden { display: none !important; }
+        .text-sky { color: #0ea5e9; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* Security Error Box */
+        .auth-error { max-width: 600px; margin: 100px auto; background: rgba(239, 68, 68, 0.1); border: 2px solid #ef4444; padding: 40px; border-radius: 16px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-guard" class="auth-error hidden">
+        <h1 style="color: #ef4444; margin-bottom: 15px;">🛑 Access Denied</h1>
+        <p>You cannot access the Surgery Module directly. You must open it from a valid Hospital or Doctor Dashboard.</p>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <header>
+            <h1 class="text-sky" style="cursor:pointer" onclick="loadData()">MedConnect <span style="font-size: 0.5em; color: #64748b;">SURGERY MODULE</span></h1>
+            <div id="current-date"></div>
+        </header>
+
+        <main class="container">
+            
+            <div id="view-home">
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));" id="dept-grid"></div>
+                
+                <div class="med-card" style="max-width: 500px; margin-top: 2rem;">
+                    <h3 class="text-sky" style="margin-bottom: 1rem;">Add New Department</h3>
+                    <div class="input-group">
+                        <label>Department Name</label>
+                        <input type="text" id="new-dept-name" placeholder="e.g. Cardiology">
+                    </div>
+                    <button class="btn-primary" onclick="addDepartment()">Create Department</button>
+                </div>
+            </div>
+
+            <div id="view-list" class="hidden">
+                <button class="btn-secondary" style="margin-bottom: 1rem;" onclick="loadData()">← Back to Departments</button>
+                <div class="med-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2 id="dept-title"></h2>
+                        <button class="btn-primary" style="width: auto; padding: 0.8rem 1.5rem;" onclick="showAddPatient()">+ Add Patient</button>
+                    </div>
+                    <table>
+                        <thead><tr><th>ID</th><th>Patient</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="patient-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="view-add-patient" class="hidden">
+                <button class="btn-secondary" style="margin-bottom: 1rem;" onclick="showList(activeDept)">← Cancel</button>
+                <div class="med-card" style="max-width: 600px; margin: 0 auto;">
+                    <h3 class="text-sky" style="margin-bottom: 1.5rem;">Register Patient to <span id="add-p-dept"></span></h3>
+                    <form id="add-patient-form" onsubmit="submitAddPatient(event)">
+                        <div class="input-group"><label>Patient Name</label><input type="text" id="p-name" required></div>
+                        <button type="submit" class="btn-primary">Save Patient Record</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="view-details" class="grid grid-detail hidden">
+                <div class="med-card">
+                    <button class="btn-secondary" style="margin-bottom: 2rem;" onclick="showList(activeDept)">← Back to List</button>
+                    <div style="text-align:center; margin-bottom:2rem;">
+                        <div style="font-size:3rem;">👤</div>
+                        <h2 id="detail-name"></h2>
+                        <p id="detail-id" class="text-sky"></p>
+                    </div>
+                    <div class="input-group"><label>Surgeon</label><input type="text" id="inp-surgeon"></div>
+                    <div class="input-group"><label>Blood Type</label><input type="text" id="inp-blood" value="O+"></div>
+                    <div class="input-group"><label>Surgery Date</label><input type="date" id="inp-s-date"></div>
+                    <div class="input-group"><label>Follow-up</label><input type="date" id="inp-f-date"></div>
+                </div>
+
+                <div class="med-card">
+                    <h3 class="text-sky" style="margin-bottom:1.5rem;">SURGICAL RECORD EDITOR</h3>
+                    
+                    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="input-group"><label>Procedure Type</label><input type="text" id="inp-procedure-type"></div>
+                        <div class="input-group">
+                            <label>Priority</label>
+                            <select id="inp-priority">
+                                <option>Stat / High</option><option>Urgent</option><option>Routine</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label>Diseases / Conditions</label>
+                    <div class="checkbox-grid" id="disease-list"></div>
+
+                    <label>Vitals & Tests</label>
+                    <div class="grid" style="grid-template-columns: repeat(4, 1fr); margin-top:0.5rem;">
+                        <div class="input-group"><label>BP</label><input type="number" id="inp-bp"></div>
+                        <div class="input-group"><label>HR</label><input type="number" id="inp-hr"></div>
+                        <div class="input-group"><label>Pulse</label><input type="number" id="inp-pulse"></div>
+                        <div class="input-group"><label>Sugar</label><input type="number" id="inp-sugar"></div>
+                    </div>
+
+                    <label>Doctor's Procedure Notes</label>
+                    <div class="input-group">
+                        <textarea id="inp-notes" placeholder="Enter detailed surgery notes here..."></textarea>
+                    </div>
+
+                    <button class="btn-primary" onclick="generateReport()">Verify & Generate Final Report</button>
+                </div>
+            </div>
+
+            <div id="view-final-report" class="grid grid-detail hidden">
+                <div class="med-card" style="text-align:center;">
+                    <button class="btn-secondary" style="margin-bottom: 2rem; display: block;" onclick="showList(activeDept)">← Back to List</button>
+                    <div style="font-size:3rem;">👤</div>
+                    <h2 id="final-name"></h2>
+                    <p id="final-id" class="text-sky"></p>
+                </div>
+                <div class="med-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <h3 class="text-sky">OFFICIAL SURGERY REPORT</h3>
+                        <span class="status-badge status-Verified">✅ VERIFIED</span>
+                    </div>
+                    <div id="final-report-text" class="report-out"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- 🔐 SECURITY CHECK ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const hospitalId = urlParams.get('hospital_id');
+
+        if (!hospitalId) {
+            document.getElementById('auth-guard').classList.remove('hidden');
+        } else {
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('current-date').innerText = new Date().toDateString();
+            loadData();
+        }
+
+        const diseases = ['Heart', 'Liver', 'Kidney', 'Diabetes', 'Major Surgery', 'Brain', 'Bone', 'IVF'];
+        let db = {};
+        let activeDept = null;
+        let activePatient = null;
+
+        async function loadData() {
+            const res = await fetch(`/api/data?hospital_id=${hospitalId}`);
+            db = await res.json();
+            showHome();
+        }
+
+        function hideAllViews() {
+            ['view-home', 'view-list', 'view-add-patient', 'view-details', 'view-final-report'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
+        function showHome() {
+            hideAllViews();
+            document.getElementById('view-home').classList.remove('hidden');
+            const grid = document.getElementById('dept-grid');
+            grid.innerHTML = '';
+            
+            Object.keys(db).forEach(name => {
+                const d = db[name];
+                grid.innerHTML += `
+                <div class="med-card" style="text-align:center; cursor:pointer; margin-bottom:0;" onclick="showList('${name}')">
+                    <div style="font-size:3rem;">${d.icon}</div>
+                    <h2 class="text-sky" style="margin-top:10px;">${name}</h2>
+                    <p style="color:#64748b; margin-top:5px;">${d.patients.length} cases</p>
+                </div>`;
+            });
+        }
+
+        function showList(deptName) {
+            activeDept = deptName;
+            hideAllViews();
+            document.getElementById('view-list').classList.remove('hidden');
+            document.getElementById('dept-title').innerText = `📂 ${deptName}`;
+            
+            const body = document.getElementById('patient-table-body');
+            body.innerHTML = '';
+            const patients = db[deptName].patients;
+            
+            if(patients.length === 0) {
+                body.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">No patients yet. Add one!</td></tr>`;
+                return;
+            }
+
+            patients.forEach(p => {
+                const isVerified = p.status === 'Verified';
+                let actionBtn = `<button class="btn-secondary" onclick="openEditor('${deptName}', '${p.id}')">Open</button>`;
+                
+                if(isVerified) {
+                    actionBtn += ` <button class="btn-success" style="margin-left: 8px;" onclick="viewReport('${deptName}', '${p.id}')">Report</button>`;
+                }
+                    
+                body.innerHTML += `
+                <tr>
+                    <td class="text-sky">${p.id}</td>
+                    <td style="font-weight:bold;">${p.name}</td>
+                    <td><span class="status-badge status-${p.status}">${p.status}</span></td>
+                    <td>${actionBtn}</td>
+                </tr>`;
+            });
+        }
+
+        function showAddPatient() {
+            hideAllViews();
+            document.getElementById('view-add-patient').classList.remove('hidden');
+            document.getElementById('add-p-dept').innerText = activeDept;
+            document.getElementById('add-patient-form').reset();
+        }
+
+        function openEditor(deptName, pId) {
+            activeDept = deptName;
+            activePatient = db[deptName].patients.find(p => p.id === pId);
+            hideAllViews();
+
+            document.getElementById('view-details').classList.remove('hidden');
+            document.getElementById('detail-name').innerText = activePatient.name;
+            document.getElementById('detail-id').innerText = `ID: ${activePatient.id}`;
+            
+            document.querySelectorAll('#view-details input, #view-details textarea').forEach(inp => inp.value = '');
+            document.getElementById('inp-blood').value = 'O+';
+            
+            const dList = document.getElementById('disease-list');
+            dList.innerHTML = '';
+            diseases.forEach(d => {
+                dList.innerHTML += `<label style="display:flex; align-items:center; gap:5px; font-size:0.8rem; color:white; cursor:pointer;">
+                    <input type="checkbox" name="disease" value="${d}"> ${d}
+                </label>`;
+            });
+        }
+
+        function viewReport(deptName, pId) {
+            activeDept = deptName;
+            activePatient = db[deptName].patients.find(p => p.id === pId);
+            hideAllViews();
+
+            document.getElementById('view-final-report').classList.remove('hidden');
+            document.getElementById('final-name').innerText = activePatient.name;
+            document.getElementById('final-id').innerText = `ID: ${activePatient.id}`;
+            document.getElementById('final-report-text').innerText = activePatient.report_text;
+        }
+
+        async function addDepartment() {
+            const name = document.getElementById('new-dept-name').value;
+            if(!name) return alert("Enter a name");
+            
+            const res = await fetch('/api/add_department', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ hospital_id: hospitalId, dept_name: name })
+            });
+            const result = await res.json();
+            if(result.success) loadData();
+            else alert(result.message);
+        }
+
+        async function submitAddPatient(e) {
+            e.preventDefault();
+            const payload = {
+                hospital_id: hospitalId,
+                dept_name: activeDept,
+                patient_name: document.getElementById('p-name').value
+            };
+
+            const res = await fetch('/api/add_patient', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            
+            const result = await res.json();
+            if(result.success) {
+                await loadData();
+                showList(activeDept);
+            } else alert(result.message);
+        }
+
+        async function generateReport() {
+            const selectedDiseases = Array.from(document.querySelectorAll('input[name="disease"]:checked')).map(c => c.value);
+            const payload = {
+                hospital_id: hospitalId,
+                dept_name: activeDept,
+                patient_id: activePatient.id,
+                name: activePatient.name,
+                surgeon: document.getElementById('inp-surgeon').value,
+                blood_type: document.getElementById('inp-blood').value,
+                procedure_type: document.getElementById('inp-procedure-type').value,
+                priority: document.getElementById('inp-priority').value,
+                doctor_notes: document.getElementById('inp-notes').value,
+                diseases: selectedDiseases,
+                blood_pressure: document.getElementById('inp-bp').value,
+                heart_rate: document.getElementById('inp-hr').value,
+                pulse_rate: document.getElementById('inp-pulse').value,
+                sugar_level: document.getElementById('inp-sugar').value,
+                surgery_date: document.getElementById('inp-s-date').value,
+                followup_date: document.getElementById('inp-f-date').value
+            };
+
+            const res = await fetch('/generate_report', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            
+            if(data.success) {
+                alert("Report Verified and Saved!");
+                await loadData();
+                viewReport(activeDept, activePatient.id);
+            }
+        }
+    </script>
+</body>
+</html>

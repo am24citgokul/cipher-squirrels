@@ -1,0 +1,138 @@
+{
+  "08a8d546-ae04-47a3-b4da-658b9aff4c98": {
+    "name": "GH",
+    "email": "gh@gmail.com",
+    "phone": "123",
+    "location": "Chennai",
+    "departments": [
+      "x-ray",
+      "scans",
+      "General Medicine",
+      "General Surgery"
+    ]
+  },
+  "30d9a20b-1857-4d87-ad37-e17db91f2952": {
+    "id": "30d9a20b-1857-4d87-ad37-e17db91f2952",
+    "name": "krishna",
+    "email": "krishna@gmail.com",
+    "phone": "456",
+    "location": "Chennai",
+    "departments": [
+      "x-ray",
+      "General Medicine"
+    ]
+  },
+  "ae14354b-d4dd-45cf-b800-ebb44f23f58d": {
+    "id": "ae14354b-d4dd-45cf-b800-ebb44f23f58d",
+    "hospital_code": "HOS3703B72E",
+    "name": "sampleh",
+    "email": "sampleh@gmail.com",
+    "phone": "90",
+    "location": "Chennai",
+    "departments": []
+  },
+  "0af9816e-5804-43b9-8e3f-0c6da13cd36f": {
+    "id": "0af9816e-5804-43b9-8e3f-0c6da13cd36f",
+    "hospital_code": "SAMPLEGH1",
+    "name": "samplegh1",
+    "email": "samplegh1@gmail.com",
+    "phone": "1234567891",
+    "location": "Chennai",
+    "departments": [
+      "general medicine",
+      "x-ray"
+    ]
+  },
+  "d6d6314d-7dcc-4453-bbeb-f5ece1c21f93": {
+    "id": "d6d6314d-7dcc-4453-bbeb-f5ece1c21f93",
+    "hospital_code": "RAJA1",
+    "name": "raja",
+    "email": "raja@gmail.com",
+    "phone": "9500119992",
+    "location": "Bangalore",
+    "departments": []
+  },
+  "9010d4a1-f7b1-46b1-b13c-b34ad194d72c": {
+    "id": "9010d4a1-f7b1-46b1-b13c-b34ad194d72c",
+    "hospital_code": "1",
+    "name": "krishnamedical",
+    "email": "krishnamedical@gmail.com",
+    "phone": "9500119992",
+    "location": "Delhi",
+    "departments": []
+  },
+  "1909a842-cb41-4e0b-9214-938ff479b183": {
+    "id": "1909a842-cb41-4e0b-9214-938ff479b183",
+    "hospital_code": "2",
+    "name": "MK",
+    "email": "mk@gmail.com",
+    "phone": "9500119992",
+    "location": "Mumbai",
+    "departments": []
+  },
+  "abc890d9-dbfc-4b21-abff-f789eb0af905": {
+    "id": "abc890d9-dbfc-4b21-abff-f789eb0af905",
+    "hospital_code": "MAHESH1",
+    "name": "mahesh",
+    "email": "mahesh@gmail.com",
+    "phone": "7603897517",
+    "location": "pune",
+    "departments": []
+  },
+  "2a0521be-6d5b-4109-8098-f3e2f47bfe78": {
+    "id": "2a0521be-6d5b-4109-8098-f3e2f47bfe78",
+    "hospital_code": "JEEVAN",
+    "name": "JEEVAN",
+    "email": "jeevan@gmail.com",
+    "phone": "9500119992",
+    "location": "Royapuram",
+    "departments": [
+      "medical shop"
+    ]
+  },
+  "1b2161da-a91f-4070-a87d-cdfdd4aeb4ef": {
+    "id": "1b2161da-a91f-4070-a87d-cdfdd4aeb4ef",
+    "hospital_code": "ANANDH01",
+    "name": "anandh",
+    "email": "anandh@gmail.com",
+    "phone": "7603897517",
+    "location": "teynampet",
+    "departments": []
+  },
+  "066e1a32-49bd-41d5-b6d5-dba112edb395": {
+    "id": "066e1a32-49bd-41d5-b6d5-dba112edb395",
+    "hospital_code": "AWS1",
+    "name": "aws",
+    "email": "aws@gmail.com",
+    "phone": "9500119992",
+    "location": "Royapuram",
+    "departments": []
+  },
+  "6ab722ea-f56b-44d4-8af6-4fc29a56e2c6": {
+    "id": "6ab722ea-f56b-44d4-8af6-4fc29a56e2c6",
+    "hospital_code": "SANKAR1",
+    "name": "sankar",
+    "email": "sankar@gmail.com",
+    "phone": "9500119992",
+    "location": "delhi",
+    "departments": []
+  },
+  "bccf308f-36b4-4032-b488-a7bc052a20d7": {
+    "id": "bccf308f-36b4-4032-b488-a7bc052a20d7",
+    "hospital_code": "GH1",
+    "name": "ram",
+    "email": "ram@gmail.com",
+    "phone": "1234567890",
+    "location": "delhi",
+    "departments": []
+  },
+  "9141c5e7-ff17-4a7a-abce-f26f939925b9": {
+    "id": "9141c5e7-ff17-4a7a-abce-f26f939925b9",
+    "hospital_code": "HAR",
+    "name": "har",
+    "email": "har@gmail.com",
+    "phone": "1234567890",
+    "location": "delhi",
+    "departments": []
+  }
+}

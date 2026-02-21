@@ -1,0 +1,31 @@
+{% extends "base.html" %} {% block title %}Patient Signup{% endblock %} {% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h2 style="text-align: center; color: #00b4ff; margin-bottom: 30px;">Patient Registration</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="name" required>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" name="phone" required>
+        </div>
+        <div class="form-group">
+            <label>Age</label>
+            <input type="number" name="age" min="1" max="120" required>
+        </div>
+        <div class="form-group">
+            <label>Location (Area:Royapuram)</label>
+            <input type="text" name="location" required>
+        </div>
+        <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Create Account</button>
+    </form>
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

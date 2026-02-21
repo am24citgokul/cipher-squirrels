@@ -1,0 +1,61 @@
+{% extends "base.html" %} {% block title %}{{ dept_name }} - {{ hospital.name }}{% endblock %} {% block content %}
+<div style="margin-bottom:20px;">
+    <a href="{{ url_for('hospital_departments', hospital_id=hospital_id) }}" style="background:#333; color:white; padding:10px 20px; text-decoration:none; border-radius:8px;">
+        ← Back
+    </a>
+</div>
+
+<div style="background:rgba(255,255,255,0.1); padding:20px; border-radius:12px; margin-bottom:20px;">
+    <h1 style="color:#00b4ff;">{{ dept_name }}</h1>
+    <p style="color:#e0e0e0;">{{ hospital.name }} • {{ hospital.location }}</p>
+</div>
+
+{% if doctors %}
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px;">
+    {% for doctor in doctors %}
+    <div style="background:rgba(255,255,255,0.05); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
+        <h2 style="color:#ffffff; font-size:20px;">Dr {{ doctor.name }}</h2>
+
+        <!-- Add status indicator -->
+        {% if doctor.status == 'Absent' %}
+        <p style="color:#ef4444; font-weight:bold;">🔴 Absent</p>
+        {% else %}
+        <p style="color:#22c55e; font-weight:bold;">🟢 Present</p>
+        {% endif %}
+
+        <p style="color:#00b4ff; font-weight:600;">{{ doctor.department }}</p>
+        <p style="color:#e0e0e0;">{{ doctor.age }}+ years experience</p>
+        <p style="color:#b0b0b0;">{{ doctor.email }}</p>
+
+        <!-- Show Doctor ID clearly -->
+        <p style="color:#ffd44d; font-weight:bold;">Doctor ID: {{ doctor.doctor_id }}</p>
+
+        <div style="margin-top:15px;">
+            <p style="color:#ccc;">📍 {{ doctor.location }}</p>
+            <p style="color:#ccc;">📞 {{ doctor.phone }}</p>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <a href="tel:{{ doctor.phone }}" style="background:#ffd44d; color:#000; padding:12px; flex:1; text-align:center; border-radius:8px; font-weight:bold;">
+                ☎ CALL
+            </a>
+
+            <!-- BOOK button logic -->
+            {% if doctor.status == 'Absent' %}
+            <a style="background:grey; color:white; padding:12px; flex:1; text-align:center; border-radius:8px; font-weight:bold; cursor:not-allowed;">
+                Not Available Today
+            </a>
+            {% else %}
+            <a href="{{ url_for('book_appointment_page', hospital_id=hospital_id, doctor_id=doctor.doctor_id) }}" style="background:#00b4ff; color:white; padding:12px; flex:1; text-align:center; border-radius:8px; font-weight:bold;">
+                📅 BOOK
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="background:rgba(255,255,255,0.1); padding:40px; text-align:center; border-radius:12px;">
+    <p style="color:#888; font-size:18px;">No doctors in this department yet</p>
+</div>
+{% endif %} {% endblock %}

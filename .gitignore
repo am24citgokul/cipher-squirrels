@@ -1,0 +1,17 @@
+# Ignore built executable folder
+dist/
+build/
+*.spec
+
+# Ignore databases
+data/*.json
+data/*.db
+*.sqlite3
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+
+# Ignore virtual environments (if you have one inside the folder)
+venv/
+env/
